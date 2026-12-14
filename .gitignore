@@ -1,0 +1,34 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.vault-token
+known_hosts*
+
+# Real per-cluster config (lists internal addresses)
+lifs.toml
+!examples/lifs.example.toml
+
+# Virtual environments
+.venv/
+venv/
+
+# Python build and cache output
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Generated output and logs
+*.log
+*.json.out
+
+# Editors
+.vscode/
+.idea/

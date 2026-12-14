@@ -1,0 +1,18 @@
+# Pinned runtime dependencies (direct and transitive) for a reproducible install:
+#   pip install -r requirements.txt && pip install --no-deps .
+bcrypt==5.1.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+cryptography==51.0.1
+idna==3.22
+invoke==3.0.3
+markdown-it-py==4.3.0
+mdurl==0.1.2
+paramiko==5.1.0
+pycparser==3.12
+Pygments==2.21.0
+PyNaCl==1.6.2
+requests==2.34.2
+rich==15.0.0
+urllib3==2.8.0

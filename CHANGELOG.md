@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `ntap-bw`: live port and SnapMirror throughput dashboard over the ONTAP REST API.
+  Watches every port that is up (except the cluster interconnect) unless `--ports` is
+  given; `--include-cluster` adds the interconnect ports.
+- `ntap-lifs`: LIF reachability check over SSH with one-shot, JSON and `--watch` modes.
+- Shared credential lookup: `--secret-path`/`ONTAP_SECRET_PATH` (KV v2 secrets
+  manager, `{cluster}` placeholder), `--user`/`ONTAP_USER` with `ONTAP_PASSWORD`, or a
+  prompt.
+- `ntap-bw` checks the cluster's HTTPS certificate by default; `--ca-bundle` and
+  `--insecure` options.
+- `ntap-lifs` checks SSH host keys against known_hosts, trusting and recording new
+  clusters (`--strict-host-key` refuses them; `--known-hosts` picks the file).
+- `ntap-lifs` config file settings `host` and `secret_path`.
+- Pinned dependencies, offline test suite, gitleaks pre-commit hook.

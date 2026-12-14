@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ontap-tools"
+version = "0.1.0"
+description = "Read-only network monitoring for NetApp ONTAP clusters: live port and SnapMirror throughput, and LIF reachability checks."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "paramiko>=3.4",
+    "requests>=2.31",
+    "rich>=13.7",
+]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Networking :: Monitoring",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+ntap-bw = "ontap_tools.bw:main"
+ntap-lifs = "ontap_tools.lifs:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
