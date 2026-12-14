@@ -1,0 +1,76 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install pinned dependencies and the package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --no-deps .
+
+      - name: Unit tests
+        run: python -m pytest -v
+
+      - name: Smoke test the installed commands
+        run: |
+          ntap-bw --help > /dev/null
+          ntap-lifs --help > /dev/null
+          # Without credentials and without a terminal both must stop cleanly with exit 2.
+          for cmd in ntap-bw ntap-lifs; do
+            set +e
+            out=$(env -u ONTAP_SECRET_PATH -u ONTAP_USER -u ONTAP_PASSWORD \
+                  NTAP_LIFS_CONFIG=none.toml "$cmd" cluster.example.invalid < /dev/null 2>&1)
+            rc=$?
+            set -e
+            echo "$cmd exit $rc: $out"
+            [ "$rc" -eq 2 ] && grep -q "no credentials" <<< "$out"
+          done
+
+  latest-deps:
+    name: ubuntu-latest / newest dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+      - name: Install with unpinned dependencies
+        run: python -m pip install ".[dev]"
+      - name: Unit tests
+        run: python -m pytest -v
