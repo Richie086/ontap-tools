@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A credential prompt that reaches end of input (empty stdin, or NUL on Windows,
+  which reports itself as a terminal) now stops with the "no credentials" message
+  and exit code 2 instead of an `EOFError` traceback.
+
 ### Added
 
 - CI on Linux, macOS and Windows with Python 3.11 to 3.15, plus a newest-dependencies run.

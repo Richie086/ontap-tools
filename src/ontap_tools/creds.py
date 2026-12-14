@@ -114,14 +114,25 @@ def _from_secret(path: str) -> Credentials:
                        f"secrets manager {path}")
 
 
+def _ask(question: str, error: str, secret: bool = False) -> str:
+    """Prompt for one value. End of input (empty stdin, or a device such as NUL on
+    Windows that reports itself as a terminal) becomes a CredentialError, not a crash."""
+    try:
+        return getpass.getpass(question) if secret else input(question)
+    except EOFError:
+        print(file=sys.stderr)
+        raise CredentialError(f"{error} (no input to prompt from)") from None
+
+
 def _with_password(user: str, cluster: str, prompt: bool, source: str) -> Credentials:
     password = os.getenv(PASSWORD_ENV)
     if password:
         return Credentials(user, password, None, f"{source}, password from {PASSWORD_ENV}")
+    no_password = f"no password for {user}: set {PASSWORD_ENV} or run in a terminal"
     if not (prompt and sys.stdin.isatty()):
-        raise CredentialError(f"no password for {user}: set {PASSWORD_ENV} or run in a terminal")
-    return Credentials(user, getpass.getpass(f"ONTAP password for {user}@{cluster}: "), None,
-                       f"{source}, password prompted")
+        raise CredentialError(no_password)
+    return Credentials(user, _ask(f"ONTAP password for {user}@{cluster}: ", no_password,
+                                  secret=True), None, f"{source}, password prompted")
 
 
 def get_credentials(cluster: str, secret_path: str | None = None, user: str | None = None,
@@ -137,13 +148,14 @@ def get_credentials(cluster: str, secret_path: str | None = None, user: str | No
         return _from_secret(expand_path(os.environ[SECRET_PATH_ENV], cluster))
     if os.getenv(USER_ENV):
         return _with_password(os.environ[USER_ENV], cluster, prompt, USER_ENV)
+    no_creds = (f"no credentials: use --secret-path or --user, or set "
+                f"{SECRET_PATH_ENV}, or {USER_ENV} and {PASSWORD_ENV}")
     if not (prompt and sys.stdin.isatty()):
-        raise CredentialError(f"no credentials: use --secret-path or --user, or set "
-                              f"{SECRET_PATH_ENV}, or {USER_ENV} and {PASSWORD_ENV}")
-    while not (name := input(f"ONTAP username for {cluster}: ").strip()):
+        raise CredentialError(no_creds)
+    while not (name := _ask(f"ONTAP username for {cluster}: ", no_creds).strip()):
         pass
-    return Credentials(name, getpass.getpass(f"ONTAP password for {name}@{cluster}: "), None,
-                       "prompt")
+    return Credentials(name, _ask(f"ONTAP password for {name}@{cluster}: ", no_creds,
+                                  secret=True), None, "prompt")
 
 
 def add_credential_args(p: argparse.ArgumentParser) -> None:
