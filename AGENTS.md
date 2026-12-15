@@ -7,6 +7,8 @@
 - `src/ontap_tools/creds.py`: credential lookup shared by both commands.
 - `examples/lifs.example.toml`: documented example of the `ntap-lifs` config file.
 - `tests/`: offline unit tests.
+- `docs/make_screenshots.py`: renders `docs/images/*.svg` from sample data; rerun it after
+  display changes. Never replace these images with captures from a real cluster.
 
 ## Setup and tests
 
