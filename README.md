@@ -1,5 +1,7 @@
 # ontap-tools
 
+[![tests](https://github.com/Richie086/ontap-tools/actions/workflows/tests.yml/badge.svg)](https://github.com/Richie086/ontap-tools/actions/workflows/tests.yml)
+
 Two read-only command-line tools for watching the network side of a NetApp ONTAP
 cluster:
 
@@ -116,6 +118,10 @@ instead. A changed key is always refused.
 ```
 
 The tests are offline: they never contact a cluster or a secrets manager.
+
+GitHub Actions runs them on Linux, macOS and Windows with Python 3.11 to 3.15
+(pinned dependencies), smoke-tests both installed commands, and runs them once more
+against the newest dependency releases.
 
 ## Secret scanning
 

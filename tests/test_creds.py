@@ -109,3 +109,18 @@ def test_read_secret_parses_kv2(monkeypatch):
     assert seen["url"] == "https://sm.example.test/v1/secret/data/ontap/c1"
     assert seen["headers"]["X-vault-token"] == "t"
     assert seen["headers"]["X-vault-namespace"] == "team"
+
+
+def test_prompt_at_end_of_input_is_an_error_not_a_crash(monkeypatch):
+    # Windows reports NUL as a terminal, so isatty() can be True with nothing to read.
+    monkeypatch.setattr(creds.sys.stdin, "isatty", lambda: True)
+
+    def eof(*args, **kwargs):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", eof)
+    monkeypatch.setattr(creds.getpass, "getpass", eof)
+    with pytest.raises(creds.CredentialError, match="no credentials.*no input"):
+        creds.get_credentials("c1")
+    with pytest.raises(creds.CredentialError, match="no password.*no input"):
+        creds.get_credentials("c1", user="someone")
