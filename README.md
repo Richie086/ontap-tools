@@ -10,6 +10,21 @@ cluster:
 | `ntap-bw`   | Live throughput dashboard over the ONTAP REST API: read/write rate of each network port on every node (bars against link speed, sparklines, peaks), plus the state and transfer rate of every SnapMirror relationship the cluster is the destination of. Prints average and peak rates when you stop it. |
 | `ntap-lifs` | Reachability check of every LIF over SSH: admin/oper state, home port, interface-group member ports, `network ping` sourced from each LIF (including 8972-byte do-not-fragment pings for jumbo-frame LIFs and cluster-interconnect pings), and ICMP/TCP checks from your machine. Lists recent LACP events. One-shot, JSON, or a `--watch` dashboard that alerts on changes. |
 
+### ntap-bw: live port and SnapMirror throughput
+
+![ntap-bw: per-node port read/write rates with bars, trends and peaks, SnapMirror transfers, and the run summary](docs/images/ntap-bw.svg)
+
+### ntap-lifs: one-shot LIF check
+
+![ntap-lifs: every LIF with state, home, interface group, ping, jumbo-frame and local checks, plus problems and LACP events](docs/images/ntap-lifs.svg)
+
+### ntap-lifs --watch: live dashboard with change alerts
+
+![ntap-lifs --watch: the LIF table refreshed every pass, a countdown to the next pass, and recent alerts](docs/images/ntap-lifs-watch.svg)
+
+The screenshots use sample data (example names and documentation IP ranges), rendered
+through the tools' own display code by `docs/make_screenshots.py`.
+
 Neither tool changes anything on the cluster: `ntap-bw` only sends `GET` requests and
 `ntap-lifs` only runs `show` and `network ping` commands. Log in with an account that
 has ONTAP's built-in `readonly` role.
@@ -122,6 +137,15 @@ The tests are offline: they never contact a cluster or a secrets manager.
 GitHub Actions runs them on Linux, macOS and Windows with Python 3.11 to 3.15
 (pinned dependencies), smoke-tests both installed commands, and runs them once more
 against the newest dependency releases.
+
+## Screenshots
+
+The images in `docs/images/` are generated, never captured from a real cluster.
+Regenerate them after changing the display:
+
+```bash
+.venv/bin/python -X utf8 docs/make_screenshots.py
+```
 
 ## Secret scanning
 

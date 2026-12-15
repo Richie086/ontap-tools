@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `ntap-lifs --watch` shows alert times on screen in 12-hour format, like the rest of the
+  dashboard; the `--log` file keeps its sortable 24-hour timestamps.
+
 ### Fixed
 
 - A credential prompt that reaches end of input (empty stdin, or NUL on Windows,
@@ -14,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- README screenshots of both tools, generated from sample data by
+  `docs/make_screenshots.py`.
 - CI on Linux, macOS and Windows with Python 3.11 to 3.15, plus a newest-dependencies run.
 - `ntap-bw`: live port and SnapMirror throughput dashboard over the ONTAP REST API.
   Watches every port that is up (except the cluster interconnect) unless `--ports` is

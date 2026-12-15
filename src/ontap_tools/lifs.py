@@ -544,23 +544,29 @@ def rich_one_shot(args: argparse.Namespace, console: "Console", creds: Credentia
         finally:
             ontap.close()
 
-    console.print(Panel(results_table(results), title=f"[bold]⚡ {PROFILE.label} LIF check",
-                        subtitle=f"[grey62]{host}  {time.strftime(CLOCK)}",
-                        border_style="cyan", box=box.HEAVY))
+    console.print(report_view(results, events, host, args.events))
+    return results, events
+
+
+def report_view(results: list[dict], events: list[dict], host: str, window: int) -> Group:
+    """The one-shot report: LIF table, problems, recent LACP events and the summary."""
+    parts: list = [Panel(results_table(results), title=f"[bold]⚡ {PROFILE.label} LIF check",
+                         subtitle=f"[grey62]{host}  {time.strftime(CLOCK)}",
+                         border_style="cyan", box=box.HEAVY)]
     problems = problem_lines(results)
     if problems:
-        console.print(Panel(Group(*problems), title="[bold yellow]Problems",
-                            border_style="yellow", box=box.ROUNDED))
+        parts.append(Panel(Group(*problems), title="[bold yellow]Problems",
+                           border_style="yellow", box=box.ROUNDED))
     if events:
         ev = Table.grid(padding=(0, 2))
         for e in events:
             t, node, text = clean_event(e)
             ev.add_row(Text(t, style="grey62"), Text(short_node(node), style="bold"),
                        Text(text[:100], style="yellow"))
-        console.print(Panel(ev, title=f"[bold yellow]⚡ LACP events, last {args.events} min",
-                            border_style="yellow", box=box.ROUNDED))
-    console.print(summary_text(results, events))
-    return results, events
+        parts.append(Panel(ev, title=f"[bold yellow]⚡ LACP events, last {window} min",
+                           border_style="yellow", box=box.ROUNDED))
+    parts.append(summary_text(results, events))
+    return Group(*parts)
 
 
 # ---------------------------------------------------------------- watch ------
@@ -654,7 +660,7 @@ class RichUI:
     # -- events from the monitor loop
     def alert(self, level: str, message: str) -> None:
         line = self.alerter.record(level, message)
-        text = Text(f"{line[:19]} ", style="grey62")
+        text = Text(f"{time.strftime(CLOCK)} ", style="grey62")
         text.append(f" {level} ", style=LEVEL_STYLE.get(level, "bold"))
         text.append(f" {message}")
         if level in ("PROBLEM", "LOST"):
